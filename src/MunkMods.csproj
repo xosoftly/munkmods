@@ -12,8 +12,8 @@
 
   <ItemGroup>
     <!-- Compile-time API reference for the smoke-test entry point.
-         This is the official upstream package, not proof of LemonLoader runtime compatibility. -->
-    <PackageReference Include="LavaGang.MelonLoader" Version="0.7.3" />
+         Pinned to the upstream 0.6.5 API baseline; it still does not prove binary compatibility with the LemonLoader fork. -->
+    <PackageReference Include="LavaGang.MelonLoader" Version="0.6.5" />
   </ItemGroup>
 
   <ItemGroup>
