@@ -22,6 +22,7 @@ SECTION_INDEX = {
     "strings": 2,
     "methods": 5,
     "fields": 11,
+    "nested_types": 15,
     "type_definitions": 19,
     "images": 20,
 }
@@ -85,6 +86,10 @@ def inspect_metadata(metadata: bytes) -> dict[str, object]:
         struct.unpack_from("<10i", metadata, image_offset + index * 40)
         for index in range(image_size // 40)
     ]
+    nested_type_indices = [
+        struct.unpack_from("<i", metadata, nested_offset + index * 4)[0]
+        for index in range(nested_size // 4)
+    ]
 
     school_image = next(
         (
@@ -140,6 +145,38 @@ def inspect_metadata(metadata: bytes) -> dict[str, object]:
             "fields": type_fields,
             "methods": type_methods,
         }
+
+        if short_name == "VRInput":
+            nested_start, nested_count = row[12], row[20]
+            if nested_start >= 0 and nested_start + nested_count <= len(nested_type_indices):
+                for nested_index in nested_type_indices[nested_start:nested_start + nested_count]:
+                    if nested_index < 0 or nested_index >= len(types):
+                        raise ValueError("Invalid nested type index in VRInput")
+                    nested_row = types[nested_index]
+                    nested_name = decode_string(metadata, strings, nested_row[0])
+                    nested_namespace = decode_string(metadata, strings, nested_row[1])
+                    nested_full_name = (
+                        f"{full_name}.{nested_name}"
+                        if not nested_namespace
+                        else f"{nested_namespace}.{nested_name}"
+                    )
+                    nested_field_start = nested_row[8]
+                    nested_field_count = nested_row[18]
+                    if (
+                        nested_field_start < 0
+                        or nested_field_start + nested_field_count > len(fields)
+                    ):
+                        raise ValueError(f"Invalid field range for {nested_full_name}")
+                    selected_types[nested_full_name] = {
+                        "fields": [
+                            decode_string(metadata, strings, fields[idx][0])
+                            for idx in range(
+                                nested_field_start,
+                                nested_field_start + nested_field_count,
+                            )
+                        ],
+                        "methods": [],
+                    }
 
     return {
         "metadata_version": version,
