@@ -1,0 +1,12 @@
+# Local compile-time reference stubs from the decompiler export
+/lib/*.dll
+
+# .NET build outputs
+**/bin/
+**/obj/
+artifacts/
+
+# Android build outputs
+*.apk
+*.aab
+*.apks
