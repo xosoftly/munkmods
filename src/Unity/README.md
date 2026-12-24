@@ -4,11 +4,13 @@ This is the Unity C# menu component used by the MunkMods LemonLoader entry point
 
 ## Controls
 
-- Left controller Y: currently mapped to Unity XR secondaryButton on the left hand. This is a Quest mapping candidate and still needs to be verified in Munk.
+- Left controller Y: currently mapped to Unity XR secondaryButton on the left hand. This is a plausible Quest mapping, but it is not yet verified in Munk.
 - Right thumbstick up/down: select a row.
 - Right controller A: toggle the selected row's displayed state.
 
-The menu is a purple / dark wrist panel that follows the left controller pose. It is created as an IL2CPP-injected MonoBehaviour using RegisterTypeInIl2Cpp and its required IntPtr constructor. MunkModsMod adds it after the first Unity scene is loaded.
+The original APK's serialized XR Input System data also contains a generic XR secondaryButton binding for an action named Jump. It does not identify which controller side activates that action. Test the left Y input in Quest mode before treating the menu mapping as final; it may overlap with the game's Jump action.
+
+The menu is a purple / dark wrist panel that follows the left controller pose. It is created as an IL2CPP-injected MonoBehaviour using RegisterTypeInIl2Cpp and its required IntPtr constructor. MunkModsMod adds it after the first Unity scene is loaded. The panel and row primitives have their colliders disabled so the visual menu does not add world collision.
 
 ## Feature status
 
