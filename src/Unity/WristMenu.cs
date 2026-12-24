@@ -1,12 +1,14 @@
+using System;
 using UnityEngine;
 using UnityEngine.XR;
+using MelonLoader;
 
 namespace MunkMods
 {
     /// <summary>
-    /// First in-game menu shell for Munk.
-    /// Attach from a verified Android/IL2CPP mod loader.
+    /// IL2CPP-injected wrist menu. Feature switches are UI placeholders only.
     /// </summary>
+    [RegisterTypeInIl2Cpp]
     public sealed class WristMenu : MonoBehaviour
     {
         private const float InputCooldown = 0.22f;
@@ -26,14 +28,17 @@ namespace MunkMods
         private float nextNavigationTime;
         private int selectedIndex;
 
-        private void Start()
+        // Required constructor for an IL2CPP-injected MonoBehaviour.
+        public WristMenu(IntPtr ptr) : base(ptr) { }
+
+        public void Start()
         {
             RefreshDevices();
             BuildMenu();
             SetMenuVisible(false);
         }
 
-        private void Update()
+        public void Update()
         {
             if (!leftHand.isValid || !rightHand.isValid)
                 RefreshDevices();
@@ -205,7 +210,7 @@ namespace MunkMods
                 renderer.material.color = color;
         }
 
-        private void OnDestroy()
+        public void OnDestroy()
         {
             if (menuRoot != null)
                 Destroy(menuRoot);
