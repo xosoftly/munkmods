@@ -4,7 +4,7 @@ Client-side modding project for Munk on Meta Quest 2 (standalone Android).
 
 ## Current status
 
-**Research / bootstrap stage.** The supplied decompilation has been inspected for platform and runtime clues. A working APK patch or mod loader has not yet been produced.
+**Source + cloud-build bootstrap stage.** A native C# project, minimal MelonMod entry-point smoke test, and GitHub Actions build workflow now exist on the `prototype/unity-wrist-menu` branch. No working APK patch, loader install, or in-game menu has been verified.
 
 ## Goals
 
@@ -22,10 +22,10 @@ Client-side modding project for Munk on Meta Quest 2 (standalone Android).
 
 ## Technical notes
 
-See [the APK reconnaissance notes](docs/reconnaissance.md) and [the implementation plan](docs/implementation-plan.md).
+See [the APK reconnaissance notes](docs/reconnaissance.md), [the implementation plan](docs/implementation-plan.md), [the loader compatibility audit](docs/loader-compatibility-audit.md), and [the cloud build notes](docs/cloud-build.md).
 
 ## Important limitations
 
-Munk is an IL2CPP Unity Android application. Decompiled declarations are not the original Unity project or original C# source. A compatible Quest/Android IL2CPP injection or patching approach must be established before feature code can be compiled into a working APK.
+Munk is an IL2CPP Unity Android application. Decompiled declarations are not the original Unity project or original C# source. A compatible Quest/Android IL2CPP loading approach and exact Unity 6.0.54f1 references must be established before a working in-game menu can be built or installed.
 
 Client-side UI can be local, but it cannot guarantee changes to server-authoritative state. No anti-cheat bypass or server-side modification is part of this project.
