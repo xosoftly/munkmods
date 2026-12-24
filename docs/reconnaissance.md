@@ -33,7 +33,13 @@ The version-31 metadata was inspected directly from the original APK. The School
 - SchoolVR.LocalRig: includes a hands field and a flight field. The field declaration alone does not establish how flight is controlled or whether it is client-authoritative.
 - SchoolVR.Flight: a type exists, but metadata declarations alone do not establish a safe or compatible runtime call path.
 
-Neither HandInput nor the nested VRInput.Hand declaration has a field named y. This does not prove that the Y control is unavailable: it may be translated by the Input System or XR provider. The current code's Unity XR CommonUsages.secondaryButton on the left hand is a reasonable Quest control candidate, but it is not verified against Munk's actual runtime input binding. Do not treat thumb as the Y button.
+Neither HandInput nor the nested VRInput.Hand declaration has a field named y. This does not prove that the Y control is unavailable: it may be translated by the Input System or XR provider. Do not treat thumb as the Y button.
+
+## Input System asset finding
+
+The original Unity data contains a serialized XR Input System binding block in globalgamemanagers.assets.split5. It includes the action name Jump beside the generic control path <XRController>/secondaryButton and the XR control group. Other adjacent XR bindings include Primary2DAxis for Move and PrimaryAction for Attack.
+
+This is useful evidence, but the binding path is generic: it does not specify left or right controller. On Quest, left-controller secondaryButton is the Y control, so the menu's current left-hand secondaryButton polling is a plausible mapping. However, the same generic XR binding is associated with Jump in the serialized action data. Whether Munk activates that action from the left controller in its Quest mode, and whether opening the menu would also trigger Jump, still needs a headset test. The metadata and serialized strings do not prove the action map is active in the runtime gameplay path.
 
 ## What the APK provides — and what it does not
 
@@ -54,6 +60,6 @@ The script validates the APK container, confirms the version-31 metadata layout 
 ## Next investigation
 
 1. Verify a LemonLoader Android/Quest build and exact Unity dependency/interop set for Unity 6000.0.54f1.
-2. Confirm the left-controller Y mapping against Munk's Input System/XR runtime behavior. The metadata alone does not settle it.
+2. Test whether Munk's XR Jump binding is active on the left controller in Quest mode and whether the menu can use Y without also triggering Jump.
 3. Establish a menu-only load test on a disposable copy of the game before implementing gameplay toggles.
 4. Test local presentation separately from multiplayer behavior; client-side code cannot assume that movement, collision, or health changes are authoritative.
