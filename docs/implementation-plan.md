@@ -33,15 +33,16 @@ Each feature will implement a small lifecycle (Enable, Disable, Update) and repo
 
 ## Current source progress
 
-- The menu is now declared with `[RegisterTypeInIl2Cpp]` and the required `IntPtr` constructor.
-- The loader entry point creates the menu host only after `OnSceneWasLoaded`.
-- A script extracts the required Unity dummy reference assemblies from the decompiler ZIP for compile-time use only.
-- The menu-enabled build is conditional on those local references; it has not been compiled or run on Quest.
-- The available decompiler ZIP is not the original APK. It does not include the original APK container, `classes.dex`, or `resources.arsc`, so it cannot be used as a direct base for a safely rebuilt game APK.
+- The original installable APK has been inspected and fingerprinted; its exact runtime is Unity 6000.0.54f1, ARM64, IL2CPP, with metadata version 31.
+- Selected SchoolVR declarations were parsed from the original APK. The input records expose menu, a, stick, and thumb fields but no direct y field; the current XR secondary-button mapping remains unverified.
+- A read-only APK audit script is available at tools/audit-original-apk.py.
+- The loader entry point creates the IL2CPP-injected menu component after the first scene loads.
+- The menu-enabled build still depends on compile-time dummy references from the earlier decompiler export; these are not the runtime interop assemblies.
+- No successful mod DLL build, patched APK, or Quest load test has been recorded.
 
 ## Constraints
 
 - Client-side only; no dedicated server changes.
 - No claim that a feature works until tested on Quest hardware.
-- Do not include the full decompiled APK, proprietary game assets, or third-party binaries in this repository.
+- Do not include the original APK, full decompiled game data, proprietary game assets, or third-party binaries in this repository.
 - No anti-cheat bypass or detection-evasion work.
