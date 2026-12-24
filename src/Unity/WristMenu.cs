@@ -205,6 +205,10 @@ namespace MunkMods
 
         private static void SetColor(GameObject target, Color color)
         {
+            Collider collider = target.GetComponent<Collider>();
+            if (collider != null)
+                collider.enabled = false;
+
             Renderer renderer = target.GetComponent<Renderer>();
             if (renderer != null)
                 renderer.material.color = color;
