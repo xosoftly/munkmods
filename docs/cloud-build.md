@@ -3,8 +3,8 @@
 ## What this does
 
 The repository now has a GitHub Actions workflow at `.github/workflows/build-mod.yml`.
-It compiles `src/MunkMods.csproj` on a hosted Ubuntu runner using the .NET 6 SDK and uploads
-`MunkMods.dll` as the `munkmods-api-smoke-test` artifact.
+It is intended to compile `src/MunkMods.csproj` on a hosted Ubuntu runner using the .NET 6 SDK and upload
+`MunkMods.dll` as the `munkmods-api-smoke-test` artifact. The first three observed build runs failed at job startup, before any step output was exposed; the GitHub integration returned no downloadable logs or artifacts. A separate runner-only smoke workflow also failed with no steps/logs, so this route has not been validated.
 
 The class library uses the official upstream `LavaGang.MelonLoader` 0.6.5 NuGet package as a
 compile-time reference. This is a conservative API baseline aligned with the public
@@ -22,7 +22,7 @@ The 0.6.X `MelonMod` source also retains the same public class structure.
   proxy/interoperability assemblies.
 - It does **not** include the old Unity component in the build. That file is excluded until
   the correct Unity/XR reference assemblies are identified.
-- The resulting DLL is a loader/API smoke-test artifact, **not an install-ready Munk mod**.
+- The default build (when CI is operational) is a loader/API smoke-test artifact, **not an install-ready Munk mod**. To compile the wrist-menu code path, first extract the Unity dummy references into `lib/`, then build with `-p:BuildWristMenu=true`. That compile still does not prove runtime compatibility.
 
 ## Why the build is split this way
 
