@@ -55,6 +55,23 @@ Unresolved blockers:
 4. The current `WristMenu.cs` is a Unity MonoBehaviour prototype. It is not yet a complete LemonLoader `MelonMod` entry assembly, and has not been compiled against generated Munk interop assemblies.
 5. The Y-button mapping should be confirmed against Munk's own `SchoolVR.VRInput` / Input System actions at runtime. Unity XR's `secondaryButton` is a candidate mapping, not yet verified in Munk.
 
+## Mod API and cloud build verification
+
+The LemonLoader fork's public source was inspected after the original audit:
+
+- `LemonLoader/MelonLoader`, branch `0.6.X`, contains the expected `MelonMod` base class.
+- Branch `0.7.0` contains `MelonLoader/Melons/MelonBase.cs`, which exposes the public `OnInitializeMelon`, `OnUpdate`, and `LoggerInstance` members used by a standard mod entry point.
+- The same branch's `MelonLoader/MelonLoader.csproj` targets `net35;net6` and declares package ID `LavaGang.MelonLoader`.
+- The upstream NuGet package `LavaGang.MelonLoader` 0.6.5 provides a `net6.0` target and no package dependencies. The source project is pinned to that API baseline.
+
+This narrows the source-level API uncertainty, but it does **not** prove that the upstream package assembly has the same binary identity or implementation as the LemonLoader Android runtime. The cloud workflow is a compile smoke test only. It cannot prove the mod loads in Munk until the exact runtime pairing is tested on Quest.
+
+Source references:
+- https://github.com/LemonLoader/MelonLoader/blob/0.6.X/MelonLoader/Melons/MelonMod.cs
+- https://github.com/LemonLoader/MelonLoader/blob/0.7.0/MelonLoader/Melons/MelonBase.cs
+- https://github.com/LemonLoader/MelonLoader/blob/0.7.0/MelonLoader/MelonLoader.csproj
+- https://www.nuget.org/packages/LavaGang.MelonLoader/0.6.5
+
 ## Next safe engineering steps
 
 1. Preserve a clean original APK and game data backup before any loader experiment.
