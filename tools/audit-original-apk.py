@@ -70,8 +70,15 @@ def inspect_metadata(metadata: bytes) -> dict[str, object]:
     image_offset, image_size = read_section(metadata, SECTION_INDEX["images"])
     field_offset, field_size = read_section(metadata, SECTION_INDEX["fields"])
     method_offset, method_size = read_section(metadata, SECTION_INDEX["methods"])
+    nested_offset, nested_size = read_section(metadata, SECTION_INDEX["nested_types"])
 
-    if type_size % 88 or image_size % 40 or field_size % 12 or method_size % 36:
+    if (
+        type_size % 88
+        or image_size % 40
+        or field_size % 12
+        or method_size % 36
+        or nested_size % 4
+    ):
         raise ValueError("Metadata section sizes do not match the audited version-31 layout")
 
     types = [
