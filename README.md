@@ -4,7 +4,7 @@ Client-side modding project for Munk on Meta Quest 2 (standalone Android).
 
 ## Current status
 
-**Source + cloud-build bootstrap stage.** A native C# project, minimal MelonMod entry-point smoke test, and GitHub Actions build workflow now exist on the `prototype/unity-wrist-menu` branch. No working APK patch, loader install, or in-game menu has been verified.
+**Source implementation stage.** The branch now contains a LemonLoader entry point and an IL2CPP-injected wrist-menu component. The component is wired to the scene lifecycle, but it has not been compiled or loaded in Munk. No installable APK has been produced.
 
 ## Goals
 
@@ -22,7 +22,7 @@ Client-side modding project for Munk on Meta Quest 2 (standalone Android).
 
 ## Technical notes
 
-See [the APK reconnaissance notes](docs/reconnaissance.md), [the implementation plan](docs/implementation-plan.md), [the loader compatibility audit](docs/loader-compatibility-audit.md), and [the cloud build notes](docs/cloud-build.md).
+See [the APK reconnaissance notes](docs/reconnaissance.md), [the implementation plan](docs/implementation-plan.md), [the loader compatibility audit](docs/loader-compatibility-audit.md), [the cloud build notes](docs/cloud-build.md), and [the current build status](docs/build-status.md).
 
 ## Important limitations
 
