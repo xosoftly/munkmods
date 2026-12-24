@@ -2,40 +2,55 @@
 
 ## What this does
 
-The repository now has a GitHub Actions workflow at `.github/workflows/build-mod.yml`.
-It is intended to compile `src/MunkMods.csproj` on a hosted Ubuntu runner using the .NET 6 SDK and upload
-`MunkMods.dll` as the `munkmods-api-smoke-test` artifact. The first three observed build runs failed at job startup, before any step output was exposed; the GitHub integration returned no downloadable logs or artifacts. A separate runner-only smoke workflow also failed with no steps/logs, so this route has not been validated.
+The repository has a GitHub Actions workflow at `.github/workflows/build-mod.yml`.
+It attempts to compile `src/MunkMods.csproj` with the .NET 6 SDK and upload
+`MunkMods.dll` as the `munkmods-api-smoke-test` artifact.
 
-The class library uses the official upstream `LavaGang.MelonLoader` 0.6.5 NuGet package as a
+The workflow currently uses `windows-latest` as a diagnostic alternative after
+repeated `ubuntu-latest` jobs failed before any step ran. This is a compile-only
+host choice; the project still targets `net6.0` and the target app remains Android/ARM64.
+The Windows attempt also failed before runner assignment, with runner ID 0, blank runner
+name, and an empty step list. A retry of the Ubuntu job and the separate runner-only
+smoke test failed with the same absence of step output. No logs or build artifacts were
+returned. Consequently, there is no evidence yet that NuGet restore or C# compilation
+has actually started.
+
+## Compile-time API reference
+
+The class library uses the upstream `LavaGang.MelonLoader` 0.6.5 NuGet package as a
 compile-time reference. This is a conservative API baseline aligned with the public
-LemonLoader 0.6.X development line, not a binary-identical copy of LemonLoader 0.6.5.1. The official MelonLoader documentation specifies a .NET 6 class library for IL2CPP
-mods. LemonLoader's public `0.7.0` source uses the same `MelonMod` / `MelonBase`
-entry-point lifecycle, including `OnInitializeMelon`, `OnUpdate`, and `LoggerInstance`.
-The 0.6.X `MelonMod` source also retains the same public class structure.
+LemonLoader 0.6.X development line, not a binary-identical copy of LemonLoader 0.6.5.1.
+Public MelonLoader/LemonLoader source was previously reviewed for the `MelonMod` entry
+point lifecycle, including `OnInitializeMelon`, `OnSceneWasLoaded`, and
+`LoggerInstance`. This source/API comparison does not prove binary compatibility with
+the Android LemonLoader runtime installed on Quest.
 
 ## What this does not prove
 
 - It does **not** prove the upstream MelonLoader 0.6.5 API assembly is binary-compatible
-  with the Android LemonLoader 0.6.5.1 runtime installed on Quest.
+  with the Android LemonLoader 0.6.5.1 runtime.
 - It does **not** build or patch an APK.
 - It does **not** generate Unity 6.0.54f1 Android ARM64 native dependencies or Munk IL2CPP
   proxy/interoperability assemblies.
-- It does **not** include the old Unity component in the build. That file is excluded until
-  the correct Unity/XR reference assemblies are identified.
-- The default build (when CI is operational) is a loader/API smoke-test artifact, **not an install-ready Munk mod**. To compile the wrist-menu code path, first extract the Unity dummy references into `lib/`, then build with `-p:BuildWristMenu=true`. That compile still does not prove runtime compatibility.
+- It does **not** prove that the wrist-menu component compiles. The default build excludes
+  `src/Unity/**/*.cs`; that menu path is only included with `BuildWristMenu=true` and
+  local dummy reference DLLs present.
+- The default build, if it runs successfully, is a loader/API smoke-test artifact, **not an
+  install-ready Munk mod**. A successful default build cannot establish Quest runtime
+  compatibility.
 
 ## Why the build is split this way
 
-The game uses IL2CPP, so the build needs references appropriate to the specific runtime.
-The supplied decompiler export does not contain a normal Unity managed-assembly folder or a
-complete Unity project. Creating fake Unity references would make a DLL that compiles but
-may fail at runtime. The current project therefore validates the remote C# build path
-without pretending those missing references have been solved.
+The game uses IL2CPP, so a menu-enabled build needs references appropriate to the exact
+runtime. The supplied decompiler export does not contain a normal Unity managed-assembly
+folder or a complete Unity project. The dummy Unity references are compile-time metadata
+stubs, not runtime libraries or generated Munk interop assemblies. They must not be copied
+to the Quest or shipped as game dependencies.
 
 ## Next gate
 
-Before attaching the wrist menu, verify the LemonLoader Android fork/version and obtain
-the correct compile-time references for its loader API plus Munk's Unity 6.0.54f1 XR runtime.
-Only then should the source project include Unity-dependent code and produce a candidate
-Quest mod DLL. The next CI check must compile the current class library against the pinned
-0.6.5 package before any installation experiment is considered.
+Restore hosted-runner execution or provide a working .NET 6 build environment. Then
+compile the default loader/API smoke test and inspect its output. Before enabling the
+Unity-dependent wrist-menu path, obtain correct compile-time references and generated
+interop for Munk's exact Unity 6000.0.54f1 Android/ARM64 runtime. Only after that should a
+candidate DLL be tested on Quest.
