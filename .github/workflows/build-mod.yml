@@ -16,7 +16,13 @@ jobs:
   build:
     name: Compile C# mod assembly
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
+      - name: Confirm hosted runner
+        run: |
+          echo "Runner acquired: $RUNNER_OS"
+          echo "Workspace: $GITHUB_WORKSPACE"
+
       - name: Check out source
         uses: actions/checkout@v4
 
