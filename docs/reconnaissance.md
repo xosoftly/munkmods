@@ -1,40 +1,59 @@
 # APK reconnaissance
 
-Source archive: MUNK 0.1.0.apk_Decompiler.com.zip (used as a local development reference; the archive itself is not copied into this repository).
+## Source and integrity
 
-## Confirmed from the archive
+The original installable MUNK 0.1.0.apk was supplied for this audit on 2026-12-23. It is not included in this repository.
 
-- Android package: com.sandboxvr.school
+- File size: 106,149,564 bytes
+- SHA-256: 0cc6b810c360b876d670c7b4cd582cd00e926a65e892fe3b0170a0895b64de39
+- ZIP entries: 573
+- The container includes AndroidManifest.xml, classes.dex, resources.arsc, Unity data, and native libraries. This confirms that the supplied file is the original APK container, unlike the earlier decompiler export.
+- The package includes 16 ARM64 native libraries, including libil2cpp.so and libunity.so.
+
+## Android and Unity target
+
+- Package: com.sandboxvr.school
 - App version: 0.1.0 (versionCode 5)
-- Android min SDK: 32; target SDK: 34
-- Unity version metadata: 6000.0.51f1 and 6000.0.54f1 were detected in exported assets
+- Minimum Android SDK: 32
+- Target Android SDK: 34
+- Unity activity: com.unity3d.player.UnityPlayerGameActivity
+- ABI: arm64-v8a
 - Scripting backend: IL2CPP
-- Native ABI present: arm64-v8a
-- Unity Android activity: com.unity3d.player.UnityPlayerGameActivity
-- The decompiler output includes dummy IL2CPP assemblies and reconstructed declarations, not a rebuildable original Unity project.
+- Unity runtime: 6000.0.54f1, independently found in both libunity.so and libil2cpp.so
 
-## Useful recovered declarations
+The APK contains assets/bin/Data/Managed/Metadata/global-metadata.dat (15,672,332 bytes). Its IL2CPP metadata magic is 0xFAB11BAF and its metadata version is 31. ScriptingAssemblies.json lists 142 assembly names, including SchoolVR.dll, Assembly-CSharp.dll, Unity.InputSystem.dll, Unity.Netcode.Runtime.dll, and UnityEngine.XRModule.dll. Those entries are assembly identity names; the original APK does not contain those managed DLL files as a normal managed-assembly directory. The game logic is compiled into native IL2CPP code.
 
-The exported SchoolVR declarations include:
+## Relevant SchoolVR declarations
 
-- SchoolVR.VRInput: input abstraction with a Read(int hand) method and per-hand InputActions for position, aim, lean, grip, trigger, menu, A, stick, and thumb.
-- SchoolVR.HandInput: tracked state, pose, grip, trigger, menu, A, thumb, and stick fields.
-- SchoolVR.LocalRig: local player rig and hand state.
-- SchoolVR.MonkeyAvatar: avatar presentation.
-- SchoolVR.NetPlayer: network player state, including health-related fields.
-- SchoolVR.Flight: an existing gameplay type named Flight; it is not evidence that arbitrary player flight can be enabled by a client mod.
+The version-31 metadata was inspected directly from the original APK. The SchoolVR.dll image contains 226 type definitions. The declarations relevant to the menu investigation include:
 
-The recovered HandInput declaration does not expose a dedicated Y field. The VRInput InputAction declarations show an input abstraction, but the actual Quest binding for Y still needs to be confirmed from the input action setup and runtime behavior. Do not assume the thumb field maps to Y.
+- SchoolVR.VRInput: fields hands and PretendHeadset; methods include Read.
+- Nested SchoolVR.VRInput.Hand: fields position, aim, lean, grip, trigger, menu, a, stick, and thumb.
+- SchoolVR.HandInput: fields tracked, position, rotation, grip, trigger, menu, a, thumb, and stick.
+- SchoolVR.LocalRig: includes a hands field and a flight field. The field declaration alone does not establish how flight is controlled or whether it is client-authoritative.
+- SchoolVR.Flight: a type exists, but metadata declarations alone do not establish a safe or compatible runtime call path.
 
-## What this does and does not prove
+Neither HandInput nor the nested VRInput.Hand declaration has a field named y. This does not prove that the Y control is unavailable: it may be translated by the Input System or XR provider. The current code's Unity XR CommonUsages.secondaryButton on the left hand is a reasonable Quest control candidate, but it is not verified against Munk's actual runtime input binding. Do not treat thumb as the Y button.
 
-The app uses Unity IL2CPP and has a Unity Input System abstraction. This is enough to guide further investigation, but not enough to safely implement a working runtime hook.
+## What the APK provides — and what it does not
 
-The decompiler notes that some Android method reconstructions failed and that reconstructed C# method bodies are approximate. The declarations and offsets are useful for navigation, not a supported source-level API.
+The original APK provides the real Android package, native IL2CPP binary, metadata, resources, and app assets. It is enough to verify the target runtime and recover type/field/method declarations.
+
+It does not provide the original Unity project, original managed C# source, or ordinary managed game assemblies suitable as direct compiler references. The metadata records declarations; method implementations are compiled into libil2cpp.so. Recovering declarations is not the same as reconstructing reliable source code or generated LemonLoader interop assemblies.
+
+The earlier decompiler ZIP remains useful only as a source of reconstructed declarations and dummy Unity reference assemblies for compile-time experimentation. It is not the original APK and must not be used as a replacement install package.
+
+## Reproducible audit
+
+Run the read-only audit script against a local copy of the original APK:
+
+    python tools/audit-original-apk.py "MUNK 0.1.0.apk"
+
+The script validates the APK container, confirms the version-31 metadata layout and Unity version markers, and prints the selected SchoolVR declarations. It does not modify or extract the APK.
 
 ## Next investigation
 
-1. Identify the Quest left-controller secondary button binding (Y) in the recovered Input System assets or runtime action setup.
-2. Determine whether a Quest-compatible Android IL2CPP mod loader/injection route is compatible with this exact Unity build and app packaging.
-3. Inspect local rig and gameplay behavior to distinguish locally rendered effects from state replicated or validated by the server.
-4. Establish a minimal menu-only proof of concept before implementing gameplay toggles.
+1. Verify a LemonLoader Android/Quest build and exact Unity dependency/interop set for Unity 6000.0.54f1.
+2. Confirm the left-controller Y mapping against Munk's Input System/XR runtime behavior. The metadata alone does not settle it.
+3. Establish a menu-only load test on a disposable copy of the game before implementing gameplay toggles.
+4. Test local presentation separately from multiplayer behavior; client-side code cannot assume that movement, collision, or health changes are authoritative.
