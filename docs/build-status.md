@@ -8,6 +8,7 @@
 
 - Inspected the original APK container and recorded its SHA-256, Android package metadata, ABI, Unity runtime, and IL2CPP metadata version.
 - Parsed selected SchoolVR type declarations directly from the original global-metadata.dat.
+- Inspected serialized XR Input System binding strings in the original Unity data.
 - Added tools/audit-original-apk.py, a read-only standard-library Python audit script.
 - Added a MelonMod entry point.
 - Converted WristMenu into a [RegisterTypeInIl2Cpp] component with its required IntPtr constructor.
@@ -15,6 +16,7 @@
 - Added a script to extract four Unity dummy reference assemblies from the earlier decompiler ZIP for compile-time use only.
 - Added an optional BuildWristMenu=true project path that references those local dummy assemblies.
 - Added GitHub Actions build and runner-diagnostic workflows.
+- Disabled colliders on the visual menu panel and rows.
 
 ## Original APK verification
 
@@ -35,7 +37,7 @@ The latest observed GitHub Actions build run on this branch is [run 9](https://g
 1. **Loader/runtime compatibility:** no LemonLoader + Unity dependency combination has been verified against Munk's exact Unity version, 6000.0.54f1.
 2. **Generated game interop:** the original APK contains IL2CPP metadata and native code, not managed C# DLLs. Dummy assemblies from the decompiler export are compile-time stubs, not the generated runtime interop assemblies required for a real mod.
 3. **Build path:** the GitHub-hosted build has not produced a verified artifact. The APK packaging/signing pipeline is also not configured or tested.
-4. **Quest test:** no menu component has been loaded in Munk on physical Quest hardware. The left Y-button mapping remains a candidate, not a verified result.
+4. **Quest test:** no menu component has been loaded in Munk on physical Quest hardware. The game's serialized XR data binds generic secondaryButton to Jump; whether the left Y button triggers that action in Quest mode is unresolved.
 
 ## Feature scope
 
