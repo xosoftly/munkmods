@@ -28,7 +28,7 @@ It contains the original Android package entries, ARM64 native libraries, libil2
 
 The local execution environment does not have the .NET SDK, Android SDK, Gradle, Apktool, AAPT, ADB, apksigner, or zipalign.
 
-The latest observed GitHub Actions build run on this branch is [run 7](https://github.com/xosoftly/munkmods/actions/runs/51489291952). GitHub marks the job as failed, but the job response exposes no step results or logs, and no build artifact was returned. No successful DLL or APK build is confirmed.
+The latest observed GitHub Actions build run on this branch is [run 9](https://github.com/xosoftly/munkmods/actions/runs/51496025882). GitHub marks the job as failed, but the job response exposes no step results or logs, and no build artifact was returned. The earlier runs 7 and 8 also failed without step output. No successful DLL or APK build is confirmed.
 
 ## Remaining blockers
 
