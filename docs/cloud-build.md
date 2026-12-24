@@ -6,15 +6,17 @@ The repository now has a GitHub Actions workflow at `.github/workflows/build-mod
 It compiles `src/MunkMods.csproj` on a hosted Ubuntu runner using the .NET 6 SDK and uploads
 `MunkMods.dll` as the `munkmods-api-smoke-test` artifact.
 
-The class library uses the official `LavaGang.MelonLoader` 0.7.3 NuGet package as a
-compile-time reference for the basic `MelonMod` API. The official MelonLoader
-documentation specifies a .NET 6 class library for IL2CPP mods and uses
-`MelonMod` plus a `MelonInfo` assembly attribute for the entry point.
+The class library uses the official upstream `LavaGang.MelonLoader` 0.6.5 NuGet package as a
+compile-time reference. This is a conservative API baseline aligned with the public
+LemonLoader 0.6.X development line, not a binary-identical copy of LemonLoader 0.6.5.1. The official MelonLoader documentation specifies a .NET 6 class library for IL2CPP
+mods. LemonLoader's public `0.7.0` source uses the same `MelonMod` / `MelonBase`
+entry-point lifecycle, including `OnInitializeMelon`, `OnUpdate`, and `LoggerInstance`.
+The 0.6.X `MelonMod` source also retains the same public class structure.
 
 ## What this does not prove
 
-- It does **not** prove the official MelonLoader 0.7.3 API assembly is binary-compatible
-  with the Android LemonLoader runtime installed on Quest.
+- It does **not** prove the upstream MelonLoader 0.6.5 API assembly is binary-compatible
+  with the Android LemonLoader 0.6.5.1 runtime installed on Quest.
 - It does **not** build or patch an APK.
 - It does **not** generate Unity 6.0.54f1 Android ARM64 native dependencies or Munk IL2CPP
   proxy/interoperability assemblies.
@@ -35,4 +37,5 @@ without pretending those missing references have been solved.
 Before attaching the wrist menu, verify the LemonLoader Android fork/version and obtain
 the correct compile-time references for its loader API plus Munk's Unity 6.0.54f1 XR runtime.
 Only then should the source project include Unity-dependent code and produce a candidate
-Quest mod DLL.
+Quest mod DLL. The next CI check must compile the current class library against the pinned
+0.6.5 package before any installation experiment is considered.
