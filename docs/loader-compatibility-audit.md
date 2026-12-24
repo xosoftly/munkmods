@@ -7,7 +7,7 @@ Audit date: 2026-12-23
 - Android package: `com.sandboxvr.school`
 - App version: `0.1.0` (versionCode 5)
 - ABI present: `arm64-v8a`
-- Unity versions detected in the export: `6000.0.51f1` and `6000.0.54f1`
+- Runtime version confirmed from both `libunity.so` and `libil2cpp.so`: `6000.0.54f1` (the earlier `6000.0.51f1` string is not the authoritative runtime marker)
 - Scripting backend: IL2CPP
 - Android activity: `com.unity3d.player.UnityPlayerGameActivity`
 
@@ -32,7 +32,7 @@ References:
 
 ### Unity Android native libraries
 
-The LemonLoader AndroidNativeLibraries repository contains ARM/ARM64 Unity native-library ZIPs for Unity 6000.0.0 through 6000.0.17. It does not contain exact entries for Munk's detected 6000.0.51f1 or 6000.0.54f1 versions.
+The LemonLoader AndroidNativeLibraries repository contains ARM/ARM64 Unity native-library ZIPs for Unity 6000.0.0 through 6000.0.17. It does not contain an exact entry for Munk's confirmed runtime version, `6000.0.54f1`.
 
 This matters because these native libraries are used by the installer / unstripping workflow. A nearby patch version must not be silently substituted and assumed compatible.
 
@@ -49,8 +49,8 @@ Positive matches:
 - Unity 6000.0 family
 
 Unresolved blockers:
-1. No exact Unity 6000.0.51 or 6000.0.54 native-library package was found in LemonLoader's published AndroidNativeLibraries repository.
-2. The latest published LemonLoader release visible in its release API is 0.6.5.1, while later development branches exist. The branch alone does not establish a stable installer/runtime pairing for this Munk build.
+1. No exact Unity 6000.0.54f1 native-library package was found in LemonLoader's published AndroidNativeLibraries repository.
+2. The current public MelonLoader project still labels Android / Quest support work in progress. LemonLoader has Android-specific work, but we have not verified a published loader + dependency combination against Unity 6000.0.54f1.
 3. No public report or test was found for package `com.sandboxvr.school` or Munk 0.1.0 under LemonLoader.
 4. The current `WristMenu.cs` is a Unity MonoBehaviour prototype. It is not yet a complete LemonLoader `MelonMod` entry assembly, and has not been compiled against generated Munk interop assemblies.
 5. The Y-button mapping should be confirmed against Munk's own `SchoolVR.VRInput` / Input System actions at runtime. Unity XR's `secondaryButton` is a candidate mapping, not yet verified in Munk.
@@ -58,8 +58,8 @@ Unresolved blockers:
 ## Next safe engineering steps
 
 1. Preserve a clean original APK and game data backup before any loader experiment.
-2. Determine whether LemonLoader 0.6.X or its 0.7.0 development branch can process Unity 6000.0.51f1 / 6000.0.54f1 without substituting unrelated native libraries.
-3. If the exact Unity native dependencies are missing, build/generate the correct dependencies using the loader project's documented tooling, or request confirmation from LemonLoader maintainers. Do not redistribute their binaries in this repository.
+2. Obtain or generate the exact Unity 6000.0.54f1 Android ARM64 dependency set, then confirm which LemonLoader build can consume it.
+3. If the exact Unity native dependencies are missing, generate them with the loader project's documented dependency-generation tooling or request maintainer confirmation. The generator workflow requires a matching Unity installation/build environment; it is not something HTML/StackBlitz can compile. Do not substitute 6000.0.17 or another nearby version, and do not redistribute Unity binaries in this repository.
 4. Only after the loader successfully initializes on a disposable copy should the menu be converted into a loader entry point and compiled against the generated Munk interop assemblies.
 5. Test a menu-only proof of concept first. Do not implement gameplay-changing toggles until their local/client-only behavior and multiplayer consequences are understood.
 
