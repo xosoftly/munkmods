@@ -1,0 +1,40 @@
+name: Build MunkMods
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - prototype/unity-wrist-menu
+    paths:
+      - "src/**"
+      - ".github/workflows/build-mod.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile C# mod assembly
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 6 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+
+      - name: Restore packages
+        run: dotnet restore src/MunkMods.csproj
+
+      - name: Build Release assembly
+        run: dotnet build src/MunkMods.csproj --configuration Release --no-restore --output artifacts
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: munkmods-api-smoke-test
+          path: artifacts/MunkMods.dll
+          if-no-files-found: error
+          retention-days: 14
