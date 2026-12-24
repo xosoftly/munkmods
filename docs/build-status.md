@@ -2,38 +2,45 @@
 
 ## Result
 
-**No installable Munk APK or compiled mod DLL was produced.** The source implementation has been advanced, but it has not been compiled or tested in Munk on Quest 2. Do not install an APK or DLL labelled as a finished mod from this project.
+**No installable Munk mod APK or compiled mod DLL has been produced.** The original APK is now available and has been audited, but the source implementation has not been successfully compiled or tested in Munk on Quest 2. Do not install an APK or DLL labelled as a finished mod from this project.
 
-## Work completed in the source branch
+## Work completed
 
-- Added a `MelonMod` entry point.
-- Converted `WristMenu` into a `[RegisterTypeInIl2Cpp]` component with its required `IntPtr` constructor.
+- Inspected the original APK container and recorded its SHA-256, Android package metadata, ABI, Unity runtime, and IL2CPP metadata version.
+- Parsed selected SchoolVR type declarations directly from the original global-metadata.dat.
+- Added tools/audit-original-apk.py, a read-only standard-library Python audit script.
+- Added a MelonMod entry point.
+- Converted WristMenu into a [RegisterTypeInIl2Cpp] component with its required IntPtr constructor.
 - Added scene-lifecycle logic to attach the component only after Unity loads a scene.
-- Added a script to extract the four required Unity dummy reference assemblies from the supplied decompiler ZIP.
-- Added an optional `BuildWristMenu=true` project path that references those local assemblies.
+- Added a script to extract four Unity dummy reference assemblies from the earlier decompiler ZIP for compile-time use only.
+- Added an optional BuildWristMenu=true project path that references those local dummy assemblies.
 - Added GitHub Actions build and runner-diagnostic workflows.
+
+## Original APK verification
+
+The audited APK is MUNK 0.1.0.apk, 106,149,564 bytes, SHA-256:
+
+    0cc6b810c360b876d670c7b4cd582cd00e926a65e892fe3b0170a0895b64de39
+
+It contains the original Android package entries, ARM64 native libraries, libil2cpp.so, libunity.so, and IL2CPP metadata version 31. Both Unity native libraries contain the exact runtime marker 6000.0.54f1. The original APK prerequisite is therefore met.
 
 ## Build verification
 
-The local build environment has Java and Python but no .NET SDK, Android SDK, Gradle, Apktool, AAPT, ADB, apksigner, or zipalign.
+The local execution environment does not have the .NET SDK, Android SDK, Gradle, Apktool, AAPT, ADB, apksigner, or zipalign.
 
-The GitHub Actions build jobs ended in failure before exposing any step output. The runner-only diagnostic workflow also failed before exposing steps, logs, or artifacts. Therefore no successful assembly or APK artifact exists.
+The latest observed GitHub Actions build run on this branch is [run 7](https://github.com/xosoftly/munkmods/actions/runs/51489291952). GitHub marks the job as failed, but the job response exposes no step results or logs, and no build artifact was returned. No successful DLL or APK build is confirmed.
 
-## Why the supplied ZIP cannot be used as the APK
+## Remaining blockers
 
-The supplied file is a decompiler export, not the original installable APK. It includes the decoded manifest, resource files, Unity assets, native ARM64 libraries, reconstructed Java/smali and IL2CPP dummy assemblies. It does not contain the original APK container, original DEX files, or compiled Android resource table. Reconstructing an installable application from this export would be an unverified rebuild, not a safe modification of the original game package.
-
-## Runtime compatibility blocker
-
-The actual Munk runtime is Unity `6000.0.54f1`, ARM64, IL2CPP. The reviewed LemonLoader Android native-library collection does not list an exact dependency package for Unity `6000.0.54f1`. The Unity dummy assemblies extracted by the helper script are compile-time placeholders; they are not the native dependency set or generated IL2CPP interop assemblies needed to load a real mod.
+1. **Loader/runtime compatibility:** no LemonLoader + Unity dependency combination has been verified against Munk's exact Unity version, 6000.0.54f1.
+2. **Generated game interop:** the original APK contains IL2CPP metadata and native code, not managed C# DLLs. Dummy assemblies from the decompiler export are compile-time stubs, not the generated runtime interop assemblies required for a real mod.
+3. **Build path:** the GitHub-hosted build has not produced a verified artifact. The APK packaging/signing pipeline is also not configured or tested.
+4. **Quest test:** no menu component has been loaded in Munk on physical Quest hardware. The left Y-button mapping remains a candidate, not a verified result.
 
 ## Feature scope
 
-The wrist menu currently displays the labels Platforms, Invincibility, and Fly. Those switches only change their displayed ON/OFF state. They do not change movement, collision, health, or networking. No client-side gameplay effect has been implemented or verified.
+The wrist menu displays Platforms, Invincibility, and Fly. Those switches currently change only their displayed ON/OFF state. They do not change movement, collision, health, or networking. No client-side gameplay effect has been implemented or verified.
 
-## Required prerequisites before an APK can be responsibly produced
+## Next gate
 
-1. The original installable Munk APK (or original split APK set / bundle) for the same game version, not only the decompiler export.
-2. A LemonLoader build and Unity dependency/interop set confirmed for Unity `6000.0.54f1`, or maintainer confirmation that a specific combination is compatible.
-3. A functioning build environment for the actual LemonLoader Android/Quest packaging pipeline.
-4. A menu-only load test on a disposable copy of the game before feature implementation or wider distribution.
+Do not patch or re-sign the game APK using a guessed Unity dependency package. First establish an exact compatible LemonLoader runtime and matching generated IL2CPP interop for 6000.0.54f1. Then build and test a menu-only proof of concept on a disposable copy of the game. Gameplay features remain separate feasibility investigations.
