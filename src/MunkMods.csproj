@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>10.0</LangVersion>
+    <AssemblyName>MunkMods</AssemblyName>
+    <RootNamespace>MunkMods</RootNamespace>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile-time API reference for the smoke-test entry point.
+         This is the official upstream package, not proof of LemonLoader runtime compatibility. -->
+    <PackageReference Include="LavaGang.MelonLoader" Version="0.7.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The early Unity component is kept as a design reference until exact Unity / XR
+         reference assemblies and the LemonLoader target are confirmed. -->
+    <Compile Remove="Unity/**/*.cs" />
+  </ItemGroup>
+</Project>
