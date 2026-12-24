@@ -57,7 +57,7 @@ Unresolved blockers:
 2. The public MelonLoader project marks Android / Quest support as work in progress. LemonLoader has Android-specific work, but no published loader + dependency combination has been verified against Unity 6000.0.54f1 for this app.
 3. No public report or test was found for package com.sandboxvr.school or Munk 0.1.0 under LemonLoader.
 4. The current menu source has a MelonMod entry point and an IL2CPP-injected MonoBehaviour, but it has not been compiled against generated Munk interop assemblies or loaded on Quest.
-5. The metadata exposes Munk's VRInput.Hand and HandInput field declarations, but neither has a dedicated y field. Unity XR's secondaryButton is a candidate for the left controller Y button, not a verified Munk input binding.
+5. The metadata exposes Munk's VRInput.Hand and HandInput field declarations, but neither has a dedicated y field. The serialized XR action data contains a generic <XRController>/secondaryButton binding associated with Jump; it does not identify a controller side or prove that the action is active in Quest gameplay. The menu's left Y mapping is plausible but may overlap with Jump and needs a headset test.
 
 ## Mod API and cloud build verification
 
