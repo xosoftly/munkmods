@@ -3,7 +3,7 @@
 ## Milestone 1 — Runtime feasibility
 
 - Confirm a compatible standalone Quest 2 Android IL2CPP loading/patching method for Munk Unity 6000.0.54f1.
-- Confirm how the app's Input System maps the Quest 2 Y button.
+- Confirm that the left-controller Y input can open the menu without also triggering Munk's XR Jump action.
 - Confirm APK signing, package update, and install behavior.
 - Do not change the server or rely on server plugins.
 
@@ -34,8 +34,9 @@ Each feature will implement a small lifecycle (Enable, Disable, Update) and repo
 ## Current source progress
 
 - The original installable APK has been inspected and fingerprinted; its exact runtime is Unity 6000.0.54f1, ARM64, IL2CPP, with metadata version 31.
-- Selected SchoolVR declarations were parsed from the original APK. The input records expose menu, a, stick, and thumb fields but no direct y field; the current XR secondary-button mapping remains unverified.
-- A read-only APK audit script is available at tools/audit-original-apk.py.
+- Selected SchoolVR declarations were parsed from the original APK. HandInput and VRInput.Hand have no direct y field.
+- The serialized XR input data contains a generic secondaryButton binding for Jump; possible overlap with the menu's left Y control needs a Quest test.
+- A read-only APK audit script is available at tools/audit-original-apk.py, and the visual menu primitives have their colliders disabled.
 - The loader entry point creates the IL2CPP-injected menu component after the first scene loads.
 - The menu-enabled build still depends on compile-time dummy references from the earlier decompiler export; these are not the runtime interop assemblies.
 - No successful mod DLL build, patched APK, or Quest load test has been recorded.
